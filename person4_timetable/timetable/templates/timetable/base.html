@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Nova Health Sciences{% endblock %}</title>
+    <style>
+        :root {
+            --accent: #0f766e;
+            --accent-soft: #f0fdfa;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --success: #15803d;
+            --success-soft: #f0fdf4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* Simple Header */
+        header {
+            background: var(--surface);
+            border-bottom: 2px solid var(--accent);
+            padding: 14px 16px;
+        }
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .brand span { color: var(--accent); }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        nav a {
+            color: var(--text);
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        nav a:hover { background: var(--accent-soft); text-decoration: none; }
+
+        /* Main Container */
+        main {
+            width: 100%;
+            max-width: 1040px;
+            margin: 24px auto;
+            padding: 0 16px;
+            flex: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn:hover { text-decoration: none; opacity: 0.92; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+
+        /* Messages / Alerts */
+        .alert {
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.92rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .alert-success { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
+        .alert-error, .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+        .alert-info { background: var(--accent-soft); color: var(--accent); border-color: var(--border); }
+
+        /* Cards & Panels */
+        .box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            flex: 1 1 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .filter-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        input, select {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.92rem;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+
+        /* Day Section */
+        .day-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+        .day-title {
+            background: var(--accent-soft);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .day-count {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* Simple Responsive Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        th {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--muted);
+            background: #fafafa;
+        }
+        tr:last-child td { border-bottom: none; }
+        .code { font-weight: 700; color: var(--accent); white-space: nowrap; }
+        .time { white-space: nowrap; font-weight: 500; }
+        .muted { color: var(--muted); font-size: 0.85rem; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* Simple List / Card / Grid Layouts */
+        .entry-row {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .entry-row:last-child { border-bottom: none; }
+        .entry-accent { border-left: 4px solid var(--accent); }
+        .entry-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        /* Simple Day Tabs (for Tabbed Layout) */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+        .tab {
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            border-color: var(--accent);
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .form-field { display: flex; flex-direction: column; gap: 4px; }
+        .form-field.full { grid-column: 1 / -1; }
+        .form-field label { font-size: 0.85rem; font-weight: 600; }
+        .field-error { color: var(--danger); font-size: 0.82rem; }
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 10px;
+        }
+
+        .empty {
+            padding: 18px 16px;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            margin-top: 24px;
+        }
+
+        /* Mobile Responsive Rules */
+        @media (max-width: 680px) {
+            .week-grid, .form-grid { grid-template-columns: 1fr; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-group { flex: 1 1 auto; }
+            .btn-mobile-full { width: 100%; }
+
+            /* Convert tables into clean stacked cards on phones */
+            table, thead, tbody, th, td, tr { display: block; }
+            thead { display: none; }
+            tr {
+                padding: 12px 14px;
+                border-bottom: 1px solid var(--border);
+            }
+            td {
+                border: none;
+                padding: 3px 0;
+                display: flex;
+                justify-content: space-between;
+                gap: 12px;
+            }
+            td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: var(--muted);
+                font-size: 0.8rem;
+                flex-shrink: 0;
+            }
+            td:last-child { margin-top: 4px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="{% url 'timetable:list' %}" class="brand"><span>Nova Health Sciences</span></a>
+            <nav>
+                <a href="{% url 'timetable:list' %}">Timetable</a>
+                <a href="{% url 'timetable:entry_create' %}">+ Add Class</a>
+                <a href="/admin/" target="_blank">Django Admin</a>
+                {% if user.is_authenticated %}
+                    <span class="muted">({{ user.username }})</span>
+                    <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout</a>
+                {% else %}
+                    <a href="{% url 'timetable:login' %}" class="btn btn-primary btn-sm">Admin Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        Nova Health Sciences &middot; Student Class Timetable Application
+    </footer>
+</body>
+</html>

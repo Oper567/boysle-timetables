@@ -1,0 +1,18 @@
+{% extends "timetable/base.html" %}
+
+{% block title %}Delete Entry - Horizon Business{% endblock %}
+
+{% block content %}
+<div class="box" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="font-size: 1.25rem; color: var(--danger); margin-bottom: 10px;">Delete Timetable Entry</h2>
+    <p style="margin-bottom: 12px;">Are you sure you want to delete <strong>{{ entry.course_code }} &mdash; {{ entry.course_title }}</strong>?</p>
+    <p class="muted" style="margin-bottom: 18px;">
+        {{ entry.day }}, {{ entry.start_time|time:"g:i A" }} - {{ entry.end_time|time:"g:i A" }} &middot; {{ entry.venue.name }}
+    </p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'timetable:list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    </form>
+</div>
+{% endblock %}

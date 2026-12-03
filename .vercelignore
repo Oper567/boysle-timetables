@@ -1,0 +1,14 @@
+person1_timetable
+person2_timetable
+person3_timetable
+person4_timetable
+person5_timetable
+*.pdf
+*.md
+create_*.py
+generate_*.py
+apply_*.py
+simplify_*.py
+__pycache__
+*.pyc
+.git
