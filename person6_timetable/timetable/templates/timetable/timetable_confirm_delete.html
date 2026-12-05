@@ -1,0 +1,21 @@
+{% extends "timetable/base.html" %}
+
+{% block title %}Delete Entry - Summit Architecture{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1 style="color: var(--danger);">Delete Timetable Entry</h1>
+</div>
+
+<div class="paper-card" style="max-width: 500px;">
+    <p style="margin-bottom: 10px;">Delete <strong>{{ entry.course_code }} &mdash; {{ entry.course_title }}</strong>?</p>
+    <p class="muted" style="margin-bottom: 18px;">
+        {{ entry.day }}, {{ entry.start_time|time:"g:i A" }} - {{ entry.end_time|time:"g:i A" }} &middot; {{ entry.venue.name }}
+    </p>
+    <form method="post" class="form-actions">
+        {% csrf_token %}
+        <a href="{% url 'timetable:list' %}" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    </form>
+</div>
+{% endblock %}

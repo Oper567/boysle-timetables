@@ -5,7 +5,8 @@ $projects = @(
     "c:\Users\HP\boysle\person2_timetable",
     "c:\Users\HP\boysle\person3_timetable",
     "c:\Users\HP\boysle\person4_timetable",
-    "c:\Users\HP\boysle\person5_timetable"
+    "c:\Users\HP\boysle\person5_timetable",
+    "c:\Users\HP\boysle\person6_timetable"
 )
 
 foreach ($dir in $projects) {

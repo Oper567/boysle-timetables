@@ -1,0 +1,25 @@
+{% extends "timetable/base.html" %}
+
+{% block title %}Admin Login - Summit Architecture{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Administrator Login</h1>
+</div>
+
+<div class="paper-card" style="max-width: 420px;">
+    <p class="muted" style="margin-bottom: 16px;">Demo credentials: <strong>admin6</strong> / <strong>password123</strong></p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="field" style="margin-bottom: 12px;">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" required autofocus>
+        </div>
+        <div class="field" style="margin-bottom: 18px;">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+    </form>
+</div>
+{% endblock %}

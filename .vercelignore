@@ -3,6 +3,7 @@ person2_timetable
 person3_timetable
 person4_timetable
 person5_timetable
+person6_timetable
 *.pdf
 *.md
 create_*.py
