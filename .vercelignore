@@ -4,6 +4,13 @@ person3_timetable
 person4_timetable
 person5_timetable
 person6_timetable
+person7_timetable
+person8_timetable
+person9_timetable
+person10_timetable
+person11_timetable
+person12_timetable
+person13_timetable
 *.pdf
 *.md
 create_*.py

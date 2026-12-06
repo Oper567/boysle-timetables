@@ -1,0 +1,62 @@
+{% extends "timetable/base.html" %}
+{% block title %}{{ title }} - Sterling Natural Sciences{% endblock %}
+
+{% block content %}
+<div class="box" style="max-width: 650px; margin: 0 auto;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 6px;">{{ title }}</h2>
+    <p class="muted" style="margin-bottom: 16px;">Two classes cannot use the same lecture venue at overlapping times on the same day.</p>
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+                <div><strong>{{ error }}</strong></div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-field">
+                <label for="{{ form.course_code.id_for_label }}">Course Code</label>
+                {{ form.course_code }}
+                {% if form.course_code.errors %}<span class="field-error">{{ form.course_code.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.course_title.id_for_label }}">Course Title</label>
+                {{ form.course_title }}
+                {% if form.course_title.errors %}<span class="field-error">{{ form.course_title.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.department.id_for_label }}">Department</label>
+                {{ form.department }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.level.id_for_label }}">Level</label>
+                {{ form.level }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.venue.id_for_label }}">Lecture Venue</label>
+                {{ form.venue }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.day.id_for_label }}">Day</label>
+                {{ form.day }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.start_time.id_for_label }}">Start Time</label>
+                {{ form.start_time }}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.end_time.id_for_label }}">End Time</label>
+                {{ form.end_time }}
+                {% if form.end_time.errors %}<span class="field-error">{{ form.end_time.errors.0 }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <a href="{% url 'timetable:list' %}" class="btn btn-outline">Cancel</a>
+            <button type="submit" class="btn btn-primary">{{ button_text }}</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

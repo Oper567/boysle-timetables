@@ -1,0 +1,21 @@
+{% extends "timetable/base.html" %}
+{% block title %}Admin Login - Rosewood Creative Arts{% endblock %}
+
+{% block content %}
+<div class="box" style="max-width: 420px; margin: 20px auto;">
+    <h2 style="font-size: 1.25rem; margin-bottom: 6px;">Admin Login</h2>
+    <p class="muted" style="margin-bottom: 16px;">Demo credentials: <strong>admin11</strong> / <strong>password123</strong></p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-field" style="margin-bottom: 12px;">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" required autofocus>
+        </div>
+        <div class="form-field" style="margin-bottom: 18px;">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+</div>
+{% endblock %}

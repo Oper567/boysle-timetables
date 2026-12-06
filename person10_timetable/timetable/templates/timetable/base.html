@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pacific Maritime{% endblock %}</title>
+    <style>
+        :root {
+            --accent: #1e3a5f;
+            --accent-soft: #e2e8f0;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --ok: #15803d;
+            --ok-soft: #f0fdf4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        header {
+            background: #1e3a5f;
+            color: #ffffff;
+            border-bottom: 2px solid var(--accent);
+            padding: 14px 16px;
+        }
+        .header-inner {
+            max-width: 1040px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .brand small {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 500;
+            color: #94a3b8;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+        }
+        nav a {
+            color: #ffffff;
+            padding: 6px 10px;
+            border-radius: 6px;
+        }
+        nav a:hover { opacity: 0.85; text-decoration: none; }
+
+        main {
+            width: 100%;
+            max-width: 1040px;
+            margin: 22px auto;
+            padding: 0 16px;
+            flex: 1;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn:hover { text-decoration: none; opacity: 0.92; }
+        .btn-primary { background: var(--accent); color: #ffffff !important; }
+        .btn-outline { background: #ffffff; color: var(--text) !important; border-color: var(--border); }
+        .btn-danger { background: var(--danger); color: #ffffff !important; }
+        .btn-sm { padding: 4px 9px; font-size: 0.8rem; }
+
+        .alert {
+            padding: 11px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .alert-success { background: var(--ok-soft); color: var(--ok); border-color: #bbf7d0; }
+        .alert-error, .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+        .alert-info { background: var(--accent-soft); color: var(--accent); }
+
+        .box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            flex: 1 1 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .filter-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+        input, select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: #fff;
+            color: var(--text);
+        }
+        input:focus, select:focus {
+            outline: 2px solid var(--accent);
+            border-color: var(--accent);
+        }
+
+        .code { font-weight: 800; color: var(--accent); font-family: inherit; }
+        .time { font-weight: 600; font-family: inherit; white-space: nowrap; }
+        .muted { color: var(--muted); font-size: 0.84rem; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+
+        /* --- LAYOUT 1: 5-COLUMN KANBAN BOARD (Person 7) --- */
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+        .kanban-col {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .kanban-head {
+            background: var(--accent);
+            color: #fff;
+            padding: 10px 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .kanban-body { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .kanban-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 7px;
+            padding: 10px;
+            font-size: 0.84rem;
+        }
+
+        /* --- LAYOUT 2: ACCORDION DAYS (Person 8) --- */
+        details.acc-day {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+        details.acc-day summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 13px 16px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        details.acc-day summary::-webkit-details-marker { display: none; }
+        .acc-row {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* --- LAYOUT 3: CENTERED MAGAZINE (Person 9) --- */
+        .mag-day { margin-bottom: 24px; }
+        .mag-heading {
+            font-size: 0.82rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .mag-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+        }
+        .pill {
+            display: inline-block;
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 2px 9px;
+            border-radius: 99px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        /* --- LAYOUT 4: ZEBRA STRIPED LEDGER (Person 10) --- */
+        .ledger-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .ledger-head {
+            background: var(--accent-soft);
+            color: var(--accent);
+            padding: 9px 14px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+        table.ledger { width: 100%; border-collapse: collapse; }
+        table.ledger th, table.ledger td {
+            padding: 9px 12px;
+            text-align: left;
+            font-size: 0.87rem;
+            border-bottom: 1px solid var(--border);
+        }
+        table.ledger th { font-size: 0.75rem; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+        table.ledger tbody tr:nth-child(even) { background: #f8fafc; }
+
+        /* --- LAYOUT 5: TILE GRID CARDS (Person 11) --- */
+        .day-section { margin-bottom: 22px; }
+        .day-section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .day-section-head h2 { font-size: 1.05rem; color: var(--accent); }
+        .tile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .tile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 9px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* --- LAYOUT 6: MONO DEV SHEET (Person 12) --- */
+        .mono-sheet {
+            background: var(--surface);
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .mono-day-bar {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        .mono-row {
+            display: grid;
+            grid-template-columns: 160px 100px 1fr 190px auto;
+            gap: 12px;
+            padding: 11px 14px;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+            font-size: 0.88rem;
+        }
+        .mono-row:last-child { border-bottom: none; }
+
+        /* --- LAYOUT 7: JUMP PILLS + TWO-LINE ROWS (Person 13) --- */
+        .jump-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            padding-bottom: 4px;
+        }
+        .jump-pill {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .jump-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); text-decoration: none; }
+        .two-line-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+        .two-line-head {
+            padding: 10px 16px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+        }
+        .two-line-row {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        .form-field { display: flex; flex-direction: column; gap: 4px; }
+        .form-field label { font-size: 0.84rem; font-weight: 600; }
+        .field-error { color: var(--danger); font-size: 0.8rem; }
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 18px;
+            gap: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+            margin-top: 24px;
+        }
+
+        /* Mobile Responsive Breakpoints */
+        @media (max-width: 960px) {
+            .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .mono-row { grid-template-columns: 1fr; gap: 4px; }
+        }
+        @media (max-width: 680px) {
+            .kanban, .tile-grid, .form-grid { grid-template-columns: 1fr; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-group { flex: 1 1 auto; }
+            .btn-mobile-full { width: 100%; }
+
+            /* Responsive ledger table -> stacked cards on phone */
+            table.ledger, table.ledger thead, table.ledger tbody, table.ledger th, table.ledger td, table.ledger tr { display: block; }
+            table.ledger thead { display: none; }
+            table.ledger tr { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+            table.ledger td {
+                border: none;
+                padding: 3px 0;
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+            }
+            table.ledger td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: var(--muted);
+                font-size: 0.78rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <a href="{% url 'timetable:list' %}" class="brand">
+                Pacific Maritime
+                <small>Maritime & Transport Institute</small>
+            </a>
+            <nav>
+                <a href="{% url 'timetable:list' %}">Timetable</a>
+                <a href="{% url 'timetable:entry_create' %}">+ Add Class</a>
+                <a href="/admin/" target="_blank">Django Admin</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout ({{ user.username }})</a>
+                {% else %}
+                    <a href="{% url 'timetable:login' %}" class="btn btn-primary btn-sm">Admin Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        Pacific Maritime &middot; Weekly Class Timetable Portal
+    </footer>
+</body>
+</html>
