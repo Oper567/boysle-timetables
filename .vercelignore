@@ -11,6 +11,9 @@ person10_timetable
 person11_timetable
 person12_timetable
 person13_timetable
+person14_timetable
+person15_timetable
+person16_timetable
 *.pdf
 *.md
 create_*.py

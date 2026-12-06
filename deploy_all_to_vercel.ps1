@@ -13,7 +13,10 @@ $projects = @(
     "c:\Users\HP\boysle\person10_timetable",
     "c:\Users\HP\boysle\person11_timetable",
     "c:\Users\HP\boysle\person12_timetable",
-    "c:\Users\HP\boysle\person13_timetable"
+    "c:\Users\HP\boysle\person13_timetable",
+    "c:\Users\HP\boysle\person14_timetable",
+    "c:\Users\HP\boysle\person15_timetable",
+    "c:\Users\HP\boysle\person16_timetable"
 )
 
 foreach ($dir in $projects) {
