@@ -3,324 +3,246 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Horizon Business{% endblock %}</title>
+    <title>{% block title %}Horizon Business School{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
+        
         :root {
-            --accent: #4338ca;
-            --accent-soft: #eef2ff;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --text: #111827;
-            --muted: #6b7280;
-            --border: #e5e7eb;
-            --danger: #dc2626;
-            --danger-soft: #fef2f2;
-            --success: #15803d;
-            --success-soft: #f0fdf4;
+            --bg: #faf6ef;
+            --surface: #fffdf9;
+            --surface2: #f3ece1;
+            --text: #1c1917;
+            --muted: #78716c;
+            --primary: #881337;
+            --primary2: #b45309;
+            --soft: #fdf2f4;
+            --border: #d6cfc4;
+            --radius: 12px;
+            --danger: #e11d48;
+            --ok: #10b981;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
+            font-family: 'Source Sans 3', system-ui, sans-serif;
+            background-color: var(--bg);
+            
             color: var(--text);
-            line-height: 1.5;
+            line-height: 1.55;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
-        a { color: var(--accent); text-decoration: none; }
+        h1, h2, h3, h4, .brand-title { font-family: 'Playfair Display', Georgia, serif; }
+        a { color: var(--primary); text-decoration: none; }
         a:hover { text-decoration: underline; }
 
-        /* Simple Header */
-        header {
-            background: var(--surface);
-            border-bottom: 2px solid var(--accent);
-            padding: 14px 16px;
-        }
-        .header-inner {
-            max-width: 1040px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .brand {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text);
-        }
-        .brand span { color: var(--accent); }
-        nav {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.9rem;
-        }
-        nav a {
-            color: var(--text);
-            padding: 6px 10px;
-            border-radius: 6px;
-        }
-        nav a:hover { background: var(--accent-soft); text-decoration: none; }
+        header.site-hdr { background: #fffdf9; border-top: 5px solid #881337; border-bottom: 3px double #1c1917; padding: 18px 0; }
+        .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px; width: 100%; }
+        .hdr-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+        .brand-title { font-size: 1.28rem; font-weight: 800; color: #1c1917; letter-spacing: -0.02em; display: block; }
+        .brand-title:hover { text-decoration: none; }
+        .brand-sub { font-size: 0.78rem; color: #78716c; display: block; font-weight: 500; }
 
-        /* Main Container */
-        main {
-            width: 100%;
-            max-width: 1040px;
-            margin: 24px auto;
-            padding: 0 16px;
-            flex: 1;
+        nav.main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        nav.main-nav a {
+            color: #1c1917;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            transition: all 0.15s ease;
+        }
+        nav.main-nav a:hover { background: rgba(128,128,128,0.16); text-decoration: none; }
+
+        main.page-main { flex: 1; padding: 26px 0 40px; }
+
+        /* Surface Cards */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         }
 
         /* Buttons */
         .btn {
-            display: inline-block;
-            padding: 8px 14px;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 16px;
+            border-radius: var(--radius);
+            font-size: 0.88rem;
+            font-weight: 700;
             border: 1px solid transparent;
             cursor: pointer;
-            text-align: center;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+            font-family: inherit;
         }
-        .btn:hover { text-decoration: none; opacity: 0.92; }
-        .btn-primary { background: var(--accent); color: #fff; }
-        .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-sm { padding: 5px 10px; font-size: 0.82rem; }
+        .btn:hover { opacity: 0.92; text-decoration: none; transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: #ffffff !important; border-color: var(--border); }
+        .btn-accent2 { background: var(--primary2); color: #fff !important; }
+        .btn-outline { background: transparent; color: var(--text) !important; border-color: var(--border); }
+        .btn-danger { background: var(--danger); color: #fff !important; }
+        .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
 
-        /* Messages / Alerts */
-        .alert {
-            padding: 12px 14px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 0.92rem;
-            border: 1px solid var(--border);
-            background: var(--surface);
+        /* KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
         }
-        .alert-success { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
-        .alert-error, .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-        .alert-info { background: var(--accent-soft); color: var(--accent); border-color: var(--border); }
-
-        /* Cards & Panels */
-        .box {
+        .kpi-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
-        }
-
-        /* Filter Bar */
-        .filter-bar {
+            border-radius: var(--radius);
+            padding: 15px 18px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
             display: flex;
-            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-num { font-size: 1.65rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', Georgia, serif; line-height: 1; }
+        .kpi-lbl { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+        /* Forms & Inputs */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
             gap: 12px;
-            align-items: flex-end;
+            align-items: end;
         }
-        .filter-group {
-            flex: 1 1 180px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .filter-group label {
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--muted);
-        }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
         input, select {
             width: 100%;
-            padding: 9px 10px;
+            padding: 9px 11px;
             border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.92rem;
-            background: #fff;
+            border-radius: var(--radius);
+            background: #ffffff;
             color: var(--text);
+            font-size: 0.92rem;
+            font-family: inherit;
         }
-        input:focus, select:focus {
-            outline: 2px solid var(--accent);
-            border-color: var(--accent);
-        }
+        input:focus, select:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
 
-        /* Day Section */
-        .day-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .field-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; }
+        .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+        /* Alerts */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius);
             margin-bottom: 18px;
-            overflow: hidden;
-        }
-        .day-title {
-            background: var(--accent-soft);
-            border-bottom: 1px solid var(--border);
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 700;
-            color: var(--accent);
-        }
-        .day-count {
-            font-size: 0.8rem;
-            color: var(--muted);
-            font-weight: 500;
-        }
-
-        /* Simple Responsive Table */
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        th, td {
-            text-align: left;
-            padding: 11px 14px;
-            border-bottom: 1px solid var(--border);
             font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
         }
-        th {
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            color: var(--muted);
-            background: #fafafa;
+        .alert-success { border-left: 5px solid var(--ok); color: var(--ok); }
+        .alert-error, .alert-danger { border-left: 5px solid var(--danger); color: var(--danger); }
+        .alert-info { border-left: 5px solid var(--primary); color: var(--primary); }
+
+        /* Badges */
+        .tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: var(--soft);
+            color: var(--primary);
+            border: 1px solid var(--border);
         }
-        tr:last-child td { border-bottom: none; }
-        .code { font-weight: 700; color: var(--accent); white-space: nowrap; }
-        .time { white-space: nowrap; font-weight: 500; }
+        .tag-alt { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
         .muted { color: var(--muted); font-size: 0.85rem; }
         .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-        /* Simple List / Card / Grid Layouts */
-        .entry-row {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        .entry-row:last-child { border-bottom: none; }
-        .entry-accent { border-left: 4px solid var(--accent); }
-        .entry-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 0.85rem;
-            color: var(--muted);
-            margin-top: 4px;
-        }
-        .week-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-        }
-
-        /* Simple Day Tabs (for Tabbed Layout) */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 16px;
-        }
-        .tab {
-            padding: 7px 14px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
-            font-size: 0.88rem;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .tab.active {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-        }
-
-        /* Form Grid */
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-        .form-field { display: flex; flex-direction: column; gap: 4px; }
-        .form-field.full { grid-column: 1 / -1; }
-        .form-field label { font-size: 0.85rem; font-weight: 600; }
-        .field-error { color: var(--danger); font-size: 0.82rem; }
-        .form-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 18px;
-            gap: 10px;
-        }
-
-        .empty {
-            padding: 18px 16px;
-            color: var(--muted);
-            font-size: 0.9rem;
-        }
-
-        footer {
+        /* Empty State */
+        .empty-hero {
             text-align: center;
+            padding: 44px 24px;
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+        }
+        .empty-hero h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text); }
+        .empty-hero p { max-width: 500px; margin: 0 auto 18px; color: var(--muted); font-size: 0.94rem; }
+
+        /* Architecture-Specific Schedule Grids */
+        .arch-table { width: 100%; border-collapse: collapse; }
+        .arch-table th, .arch-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .arch-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface2); }
+        .arch-table tr:last-child td { border-bottom: none; }
+
+        .kanban-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .split-shell { display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start; }
+        .right-shell { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+
+        .day-header-bar {
+            padding: 11px 16px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+            color: var(--primary);
+        }
+
+        footer.site-ftr {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
             padding: 16px;
+            text-align: center;
             font-size: 0.82rem;
             color: var(--muted);
-            border-top: 1px solid var(--border);
-            background: var(--surface);
-            margin-top: 24px;
         }
 
-        /* Mobile Responsive Rules */
+        /* Responsive Mobile Rules */
+        @media (max-width: 980px) {
+            .kanban-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .split-shell, .right-shell { grid-template-columns: 1fr; }
+        }
         @media (max-width: 680px) {
-            .week-grid, .form-grid { grid-template-columns: 1fr; }
-            .filter-bar { flex-direction: column; align-items: stretch; }
-            .filter-group { flex: 1 1 auto; }
-            .btn-mobile-full { width: 100%; }
-
-            /* Convert tables into clean stacked cards on phones */
-            table, thead, tbody, th, td, tr { display: block; }
-            thead { display: none; }
-            tr {
-                padding: 12px 14px;
-                border-bottom: 1px solid var(--border);
-            }
-            td {
-                border: none;
-                padding: 3px 0;
-                display: flex;
-                justify-content: space-between;
-                gap: 12px;
-            }
-            td::before {
-                content: attr(data-label);
-                font-weight: 600;
-                color: var(--muted);
-                font-size: 0.8rem;
-                flex-shrink: 0;
-            }
-            td:last-child { margin-top: 4px; }
+            .kpi-grid, .kanban-5, .cards-2, .cards-3, .form-grid, .filter-grid { grid-template-columns: 1fr; }
+            .btn-m-full { width: 100%; }
+            table.arch-table, table.arch-table thead, table.arch-table tbody, table.arch-table th, table.arch-table td, table.arch-table tr { display: block; }
+            table.arch-table thead { display: none; }
+            table.arch-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+            table.arch-table td { border: none; padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; }
+            table.arch-table td::before { content: attr(data-label); font-weight: 700; color: var(--muted); font-size: 0.78rem; }
         }
+    
+        
+            .gazette-title { text-align:center; border-bottom:2px solid var(--text); padding-bottom:12px; margin-bottom:18px; }
+            .gazette-item { padding:14px 0; border-bottom:1px dashed var(--border); }
+            .gazette-item:last-child { border-bottom:none; }
+        
     </style>
 </head>
 <body>
-    <header>
-        <div class="header-inner">
-            <a href="{% url 'timetable:list' %}" class="brand"><span>Horizon Business</span></a>
-            <nav>
+    <header class="site-hdr">
+        <div class="wrap hdr-flex">
+            <a href="{% url 'timetable:list' %}" class="brand-title">
+                Horizon Business School
+                <span class="brand-sub">Management, Economics & Finance Gazette</span>
+            </a>
+            <nav class="main-nav">
                 <a href="{% url 'timetable:list' %}">Timetable</a>
-                <a href="{% url 'timetable:entry_create' %}">+ Add Class</a>
-                <a href="/admin/" target="_blank">Django Admin</a>
                 {% if user.is_authenticated %}
-                    <span class="muted">({{ user.username }})</span>
-                    <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout</a>
+                    <a href="{% url 'timetable:entry_create' %}">+ Schedule Class</a>
+                    <a href="{% url 'timetable:manage' %}">Depts &amp; Venues</a>
+                    <a href="/admin/" target="_blank">Django Admin</a>
+                    <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout ({{ user.username }})</a>
                 {% else %}
                     <a href="{% url 'timetable:login' %}" class="btn btn-primary btn-sm">Admin Login</a>
                 {% endif %}
@@ -328,18 +250,36 @@
         </div>
     </header>
 
-    <main>
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-
-        {% block content %}{% endblock %}
+    <main class="page-main">
+        <div class="wrap">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
     </main>
 
-    <footer>
-        Horizon Business &middot; Student Class Timetable Application
+    <footer class="site-ftr">
+        <div class="wrap">
+            <strong>Horizon Business School</strong> &bull; Monday–Friday Timetable Portal &bull; Conflict-Free Venue Scheduling
+        </div>
     </footer>
+
+    <script>
+    // Instant client-side quick search across visible class cards/rows
+    document.addEventListener('DOMContentLoaded', function () {
+        const quickBox = document.getElementById('live-quick-search');
+        if (!quickBox) return;
+        quickBox.addEventListener('input', function () {
+            const term = quickBox.value.trim().toLowerCase();
+            document.querySelectorAll('[data-class-item]').forEach(function (el) {
+                const text = el.textContent.toLowerCase();
+                el.style.display = (!term || text.includes(term)) ? '' : 'none';
+            });
+        });
+    });
+    </script>
 </body>
 </html>

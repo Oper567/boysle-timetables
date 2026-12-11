@@ -3,8 +3,9 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
-from .models import TimetableEntry, Department
-from .forms import TimetableEntryForm
+from django.db.models import Q
+from .models import TimetableEntry, Department, Venue
+from .forms import TimetableEntryForm, DepartmentForm, VenueForm
 
 WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
 
@@ -14,12 +15,21 @@ def timetable_list(request):
 
     department_id = request.GET.get('department', '').strip()
     level = request.GET.get('level', '').strip()
-    selected_day = request.GET.get('day', '').strip()
+    day = request.GET.get('day', '').strip()
+    search = request.GET.get('q', '').strip()
 
     if department_id:
         entries = entries.filter(department_id=department_id)
     if level:
         entries = entries.filter(level=level)
+    if day and day in WEEKDAYS:
+        entries = entries.filter(day=day)
+    if search:
+        entries = entries.filter(
+            Q(course_code__icontains=search) |
+            Q(course_title__icontains=search) |
+            Q(venue__name__icontains=search)
+        )
 
     ordered_entries = sorted(
         entries,
@@ -39,9 +49,53 @@ def timetable_list(request):
         'levels': TimetableEntry.LEVEL_CHOICES,
         'selected_department': department_id,
         'selected_level': level,
-        'selected_day': selected_day,
+        'selected_day': day,
+        'search_query': search,
         'total_count': len(ordered_entries),
-        'has_filters': bool(department_id or level or selected_day),
+        'dept_count': Department.objects.count(),
+        'venue_count': Venue.objects.count(),
+        'entry_count': TimetableEntry.objects.count(),
+        'has_filters': bool(department_id or level or day or search),
+    })
+
+
+@login_required(login_url='timetable:login')
+def manage_resources(request):
+    dept_form = DepartmentForm()
+    venue_form = VenueForm()
+
+    if request.method == 'POST':
+        action = request.POST.get('action', '')
+        if action == 'add_dept':
+            dept_form = DepartmentForm(request.POST)
+            if dept_form.is_valid():
+                d = dept_form.save()
+                messages.success(request, f"Department '{d.name}' added.")
+                return redirect('timetable:manage')
+        elif action == 'add_venue':
+            venue_form = VenueForm(request.POST)
+            if venue_form.is_valid():
+                v = venue_form.save()
+                messages.success(request, f"Venue '{v.name}' added.")
+                return redirect('timetable:manage')
+        elif action == 'del_dept':
+            d = get_object_or_404(Department, pk=request.POST.get('id'))
+            name = d.name
+            d.delete()
+            messages.success(request, f"Removed department '{name}'.")
+            return redirect('timetable:manage')
+        elif action == 'del_venue':
+            v = get_object_or_404(Venue, pk=request.POST.get('id'))
+            name = v.name
+            v.delete()
+            messages.success(request, f"Removed venue '{name}'.")
+            return redirect('timetable:manage')
+
+    return render(request, 'timetable/manage_resources.html', {
+        'dept_form': dept_form,
+        'venue_form': venue_form,
+        'departments': Department.objects.all(),
+        'venues': Venue.objects.all(),
     })
 
 
@@ -51,14 +105,15 @@ def entry_create(request):
         form = TimetableEntryForm(request.POST)
         if form.is_valid():
             entry = form.save()
-            messages.success(request, f"Added {entry.course_code} on {entry.day} at {entry.venue.name}.")
+            messages.success(request, f"Scheduled {entry.course_code} on {entry.day} at {entry.venue.name}.")
             return redirect('timetable:list')
     else:
         form = TimetableEntryForm()
     return render(request, 'timetable/timetable_form.html', {
         'form': form,
-        'title': 'Add Timetable Entry',
-        'button_text': 'Save Entry',
+        'title': 'Schedule New Class',
+        'button_text': 'Add Timetable Entry',
+        'missing_prereqs': (Department.objects.count() == 0 or Venue.objects.count() == 0),
     })
 
 
@@ -69,15 +124,16 @@ def entry_edit(request, pk):
         form = TimetableEntryForm(request.POST, instance=entry)
         if form.is_valid():
             form.save()
-            messages.success(request, f"Updated {entry.course_code}.")
+            messages.success(request, f"Updated {entry.course_code} successfully.")
             return redirect('timetable:list')
     else:
         form = TimetableEntryForm(instance=entry)
     return render(request, 'timetable/timetable_form.html', {
         'form': form,
-        'title': f'Edit {entry.course_code}',
-        'button_text': 'Update Entry',
+        'title': f'Edit Class: {entry.course_code}',
+        'button_text': 'Save Changes',
         'entry': entry,
+        'missing_prereqs': False,
     })
 
 
@@ -87,7 +143,7 @@ def entry_delete(request, pk):
     if request.method == 'POST':
         code = entry.course_code
         entry.delete()
-        messages.success(request, f"Deleted {code}.")
+        messages.success(request, f"Deleted timetable entry for {code}.")
         return redirect('timetable:list')
     return render(request, 'timetable/timetable_confirm_delete.html', {'entry': entry})
 
@@ -100,7 +156,8 @@ def admin_login(request):
         if form.is_valid():
             login(request, form.get_user())
             messages.success(request, "Signed in as administrator.")
-            return redirect('timetable:list')
+            next_url = request.GET.get('next') or 'timetable:list'
+            return redirect(next_url)
         messages.error(request, "Invalid username or password.")
     else:
         form = AuthenticationForm()
@@ -109,5 +166,5 @@ def admin_login(request):
 
 def admin_logout(request):
     logout(request)
-    messages.info(request, "Logged out.")
+    messages.info(request, "You have signed out.")
     return redirect('timetable:list')

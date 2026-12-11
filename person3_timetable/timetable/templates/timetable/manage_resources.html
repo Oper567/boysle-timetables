@@ -1,0 +1,82 @@
+{% extends "timetable/base.html" %}
+{% block title %}Departments &amp; Venues - Horizon Business School{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+    <div>
+        <h1 style="font-size:1.45rem;">Departments &amp; Lecture Venues</h1>
+        <p class="muted">Create departments and lecture venues here before scheduling classes.</p>
+    </div>
+    <a href="{% url 'timetable:entry_create' %}" class="btn btn-primary">+ Schedule Class</a>
+</div>
+
+<div class="cards-2">
+    <div class="panel">
+        <h2 style="font-size:1.1rem; margin-bottom:12px;">Add Department</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_dept">
+            <div class="field" style="margin-bottom:10px;">
+                <label>Department Name</label>
+                {{ dept_form.name }}
+                {% if dept_form.name.errors %}<span class="field-error">{{ dept_form.name.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+                <label>Short Code</label>
+                {{ dept_form.code }}
+                {% if dept_form.code.errors %}<span class="field-error">{{ dept_form.code.errors.0 }}</span>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Department</button>
+        </form>
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+            <strong class="muted" style="display:block; margin-bottom:8px;">Existing Departments ({{ departments|length }})</strong>
+            {% for d in departments %}
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+                    <span>{{ d }}</span>
+                    <form method="post" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="del_dept">
+                        <input type="hidden" name="id" value="{{ d.id }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="muted">No departments created yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2 style="font-size:1.1rem; margin-bottom:12px;">Add Lecture Venue</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_venue">
+            <div class="field" style="margin-bottom:10px;">
+                <label>Venue Name</label>
+                {{ venue_form.name }}
+                {% if venue_form.name.errors %}<span class="field-error">{{ venue_form.name.errors.0 }}</span>{% endif %}
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+                <label>Capacity (Optional)</label>
+                {{ venue_form.capacity }}
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Add Venue</button>
+        </form>
+        <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px;">
+            <strong class="muted" style="display:block; margin-bottom:8px;">Existing Venues ({{ venues|length }})</strong>
+            {% for v in venues %}
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+                    <span>{{ v }}</span>
+                    <form method="post" style="margin:0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="del_venue">
+                        <input type="hidden" name="id" value="{{ v.id }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            {% empty %}
+                <p class="muted">No lecture venues created yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,194 +4,248 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Aurora Aviation & Aerospace{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
+        
         :root {
-            --bg: #0b1120;
+            --bg: #0a0e17;
             --surface: #111827;
-            --card: #1e293b;
-            --gold: #eab308;
-            --gold-soft: rgba(234, 179, 8, 0.14);
+            --surface2: #1a2234;
             --text: #f8fafc;
             --muted: #94a3b8;
-            --border: #334155;
-            --danger: #f43f5e;
-            --danger-bg: rgba(244, 63, 94, 0.14);
-            --ok: #34d399;
-            --ok-bg: rgba(52, 211, 153, 0.14);
+            --primary: #f59e0b;
+            --primary2: #38bdf8;
+            --soft: rgba(245, 158, 11, 0.14);
+            --border: #2a354b;
+            --radius: 12px;
+            --danger: #e11d48;
+            --ok: #10b981;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg);
+            
+        background-image:
+            linear-gradient(rgba(245, 158, 11, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(245, 158, 11, 0.05) 1px, transparent 1px);
+        background-size: 40px 40px;
             color: var(--text);
-            line-height: 1.5;
+            line-height: 1.55;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
         }
-        a { color: var(--gold); text-decoration: none; }
+        h1, h2, h3, h4, .brand-title { font-family: 'Rajdhani', system-ui, sans-serif; }
+        a { color: var(--primary); text-decoration: none; }
         a:hover { text-decoration: underline; }
 
-        header {
-            background: var(--surface);
-            border-bottom: 2px solid var(--gold);
-            padding: 14px 16px;
-        }
-        .header-inner {
-            max-width: 1060px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-        }
-        .brand { font-size: 1.15rem; font-weight: 800; color: var(--text); }
-        .brand span { color: var(--gold); }
-        .brand small { display: block; font-size: 0.76rem; color: var(--muted); font-weight: 500; }
-        nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.88rem; }
-        nav a { color: var(--text); padding: 6px 10px; border-radius: 6px; }
-        nav a:hover { background: var(--card); text-decoration: none; }
+        header.site-hdr { background: #111827; border-bottom: 2px solid #f59e0b; padding: 15px 0; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 18px; width: 100%; }
+        .hdr-flex { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
+        .brand-title { font-size: 1.28rem; font-weight: 800; color: #f8fafc; letter-spacing: -0.02em; display: block; }
+        .brand-title:hover { text-decoration: none; }
+        .brand-sub { font-size: 0.78rem; color: #94a3b8; display: block; font-weight: 500; }
 
-        main {
-            width: 100%;
-            max-width: 1060px;
-            margin: 24px auto;
-            padding: 0 16px;
-            flex: 1;
+        nav.main-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        nav.main-nav a {
+            color: #f8fafc;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            transition: all 0.15s ease;
         }
+        nav.main-nav a:hover { background: rgba(128,128,128,0.16); text-decoration: none; }
+
+        main.page-main { flex: 1; padding: 26px 0 40px; }
+
+        /* Surface Cards */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        /* Buttons */
         .btn {
-            display: inline-block;
-            padding: 8px 14px;
-            border-radius: 6px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 16px;
+            border-radius: var(--radius);
             font-size: 0.88rem;
             font-weight: 700;
             border: 1px solid transparent;
             cursor: pointer;
-            text-align: center;
+            transition: transform 0.12s ease, opacity 0.15s ease;
+            font-family: inherit;
         }
-        .btn:hover { text-decoration: none; opacity: 0.9; }
-        .btn-primary { background: var(--gold); color: #0b1120 !important; }
+        .btn:hover { opacity: 0.92; text-decoration: none; transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: #09090b !important; border-color: var(--border); }
+        .btn-accent2 { background: var(--primary2); color: #fff !important; }
         .btn-outline { background: transparent; color: var(--text) !important; border-color: var(--border); }
         .btn-danger { background: var(--danger); color: #fff !important; }
-        .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+        .btn-sm { padding: 5px 11px; font-size: 0.8rem; }
 
-        .alert {
-            padding: 12px 14px;
-            border-radius: 8px;
-            margin-bottom: 16px;
-            font-size: 0.9rem;
-            border: 1px solid var(--border);
-            background: var(--surface);
+        /* KPI Strip */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
         }
-        .alert-success { background: var(--ok-bg); color: var(--ok); border-color: rgba(52,211,153,0.4); }
-        .alert-error, .alert-danger { background: var(--danger-bg); color: #fda4af; border-color: rgba(244,63,94,0.45); }
-        .alert-info { background: var(--gold-soft); color: var(--gold); border-color: rgba(234,179,8,0.4); }
-
-        .box {
+        .kpi-card {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            margin-bottom: 18px;
+            border-radius: var(--radius);
+            padding: 15px 18px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
-        .filter-group { flex: 1 1 180px; display: flex; flex-direction: column; gap: 4px; }
-        .filter-group label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+        .kpi-num { font-size: 1.65rem; font-weight: 800; color: var(--primary); font-family: 'Rajdhani', system-ui, sans-serif; line-height: 1; }
+        .kpi-lbl { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+        /* Forms & Inputs */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
         input, select {
             width: 100%;
-            padding: 9px 10px;
+            padding: 9px 11px;
             border: 1px solid var(--border);
-            border-radius: 6px;
-            font-size: 0.9rem;
-            background: var(--card);
+            border-radius: var(--radius);
+            background: #1a2234;
             color: var(--text);
+            font-size: 0.92rem;
+            font-family: inherit;
         }
-        input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+        input:focus, select:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
 
-        .day-wrap { margin-bottom: 24px; }
-        .day-head {
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .field-error { color: var(--danger); font-size: 0.82rem; font-weight: 600; }
+        .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+
+        /* Alerts */
+        .alert {
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .alert-success { border-left: 5px solid var(--ok); color: var(--ok); }
+        .alert-error, .alert-danger { border-left: 5px solid var(--danger); color: var(--danger); }
+        .alert-info { border-left: 5px solid var(--primary); color: var(--primary); }
+
+        /* Badges */
+        .tag {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 99px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: var(--soft);
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .tag-alt { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .muted { color: var(--muted); font-size: 0.85rem; }
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* Empty State */
+        .empty-hero {
+            text-align: center;
+            padding: 44px 24px;
+            background: var(--surface);
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+        }
+        .empty-hero h3 { font-size: 1.25rem; margin-bottom: 8px; color: var(--text); }
+        .empty-hero p { max-width: 500px; margin: 0 auto 18px; color: var(--muted); font-size: 0.94rem; }
+
+        /* Architecture-Specific Schedule Grids */
+        .arch-table { width: 100%; border-collapse: collapse; }
+        .arch-table th, .arch-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        .arch-table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface2); }
+        .arch-table tr:last-child td { border-bottom: none; }
+
+        .kanban-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: start; }
+        .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .split-shell { display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start; }
+        .right-shell { display: grid; grid-template-columns: 1fr 300px; gap: 22px; align-items: start; }
+
+        .day-header-bar {
+            padding: 11px 16px;
+            font-weight: 800;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
             border-bottom: 1px solid var(--border);
-            padding-bottom: 6px;
+            background: var(--surface2);
+            color: var(--primary);
         }
-        .day-head h2 { font-size: 1.08rem; color: var(--gold); text-transform: uppercase; letter-spacing: 0.06em; }
-        .split-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-        .split-card {
+
+        footer.site-ftr {
             background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-            display: grid;
-            grid-template-columns: 122px 1fr;
-        }
-        .split-time {
-            background: var(--gold-soft);
-            border-right: 2px solid var(--gold);
-            padding: 12px 10px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-            font-weight: 800;
-            font-size: 0.84rem;
-            color: var(--gold);
-        }
-        .split-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
-        .code { font-weight: 800; color: var(--gold); font-size: 0.88rem; }
-        .muted { color: var(--muted); font-size: 0.83rem; }
-        .actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-
-        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-        .form-field { display: flex; flex-direction: column; gap: 4px; }
-        .form-field label { font-size: 0.84rem; font-weight: 600; color: var(--muted); }
-        .field-error { color: #fda4af; font-size: 0.8rem; }
-        .form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; }
-
-        footer {
-            text-align: center;
+            border-top: 1px solid var(--border);
             padding: 16px;
+            text-align: center;
             font-size: 0.82rem;
             color: var(--muted);
-            border-top: 1px solid var(--border);
-            background: var(--surface);
-            margin-top: 24px;
         }
 
-        @media (max-width: 720px) {
-            .split-grid, .form-grid { grid-template-columns: 1fr; }
-            .split-card { grid-template-columns: 1fr; }
-            .split-time {
-                border-right: none;
-                border-bottom: 2px solid var(--gold);
-                flex-direction: row;
-                justify-content: space-between;
-                padding: 8px 14px;
-            }
-            .filter-bar { flex-direction: column; align-items: stretch; }
-            .btn-mobile-full { width: 100%; }
+        /* Responsive Mobile Rules */
+        @media (max-width: 980px) {
+            .kanban-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cards-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .split-shell, .right-shell { grid-template-columns: 1fr; }
         }
+        @media (max-width: 680px) {
+            .kpi-grid, .kanban-5, .cards-2, .cards-3, .form-grid, .filter-grid { grid-template-columns: 1fr; }
+            .btn-m-full { width: 100%; }
+            table.arch-table, table.arch-table thead, table.arch-table tbody, table.arch-table th, table.arch-table td, table.arch-table tr { display: block; }
+            table.arch-table thead { display: none; }
+            table.arch-table tr { padding: 12px 14px; border-bottom: 1px solid var(--border); }
+            table.arch-table td { border: none; padding: 3px 0; display: flex; justify-content: space-between; gap: 10px; }
+            table.arch-table td::before { content: attr(data-label); font-weight: 700; color: var(--muted); font-size: 0.78rem; }
+        }
+    
+        
+            .hud-card { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--primary); padding:14px 16px; display:grid; grid-template-columns:130px 1fr auto; gap:14px; align-items:center; margin-bottom:10px; }
+            .hud-time { font-family:'Rajdhani', sans-serif; font-size:1.05rem; font-weight:700; color:var(--primary); background:var(--soft); padding:6px 10px; text-align:center; border:1px solid rgba(245,158,11,0.35); }
+            @media (max-width:680px) { .hud-card { grid-template-columns:1fr; } .hud-time { text-align:left; width:fit-content; } }
+        
     </style>
 </head>
 <body>
-    <header>
-        <div class="header-inner">
-            <a href="{% url 'timetable:list' %}" class="brand">
-                <span>Aurora</span> Aviation &amp; Aerospace
-                <small>School of Aeronautics & Flight Systems</small>
+    <header class="site-hdr">
+        <div class="wrap hdr-flex">
+            <a href="{% url 'timetable:list' %}" class="brand-title">
+                Aurora Aviation & Aerospace
+                <span class="brand-sub">Aeronautics, Avionics & Flight Ops</span>
             </a>
-            <nav>
+            <nav class="main-nav">
                 <a href="{% url 'timetable:list' %}">Timetable</a>
-                <a href="{% url 'timetable:entry_create' %}">+ Add Class</a>
-                <a href="/admin/" target="_blank">Django Admin</a>
                 {% if user.is_authenticated %}
+                    <a href="{% url 'timetable:entry_create' %}">+ Schedule Class</a>
+                    <a href="{% url 'timetable:manage' %}">Depts &amp; Venues</a>
+                    <a href="/admin/" target="_blank">Django Admin</a>
                     <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout ({{ user.username }})</a>
                 {% else %}
                     <a href="{% url 'timetable:login' %}" class="btn btn-primary btn-sm">Admin Login</a>
@@ -199,14 +253,37 @@
             </nav>
         </div>
     </header>
-    <main>
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
-            {% endfor %}
-        {% endif %}
-        {% block content %}{% endblock %}
+
+    <main class="page-main">
+        <div class="wrap">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
     </main>
-    <footer>Aurora Aviation & Aerospace &middot; Midnight Gold Schedule Portal</footer>
+
+    <footer class="site-ftr">
+        <div class="wrap">
+            <strong>Aurora Aviation & Aerospace</strong> &bull; Monday–Friday Timetable Portal &bull; Conflict-Free Venue Scheduling
+        </div>
+    </footer>
+
+    <script>
+    // Instant client-side quick search across visible class cards/rows
+    document.addEventListener('DOMContentLoaded', function () {
+        const quickBox = document.getElementById('live-quick-search');
+        if (!quickBox) return;
+        quickBox.addEventListener('input', function () {
+            const term = quickBox.value.trim().toLowerCase();
+            document.querySelectorAll('[data-class-item]').forEach(function (el) {
+                const text = el.textContent.toLowerCase();
+                el.style.display = (!term || text.includes(term)) ? '' : 'none';
+            });
+        });
+    });
+    </script>
 </body>
 </html>

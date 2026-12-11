@@ -1,41 +1,72 @@
 {% extends "timetable/base.html" %}
-
 {% block title %}Rosewood Creative Arts - Weekly Class Timetable{% endblock %}
-
 {% block content %}
-<div style="margin-bottom: 16px;">
-    <h1 style="font-size: 1.45rem; margin-bottom: 3px;">Weekly Class Timetable</h1>
-    <p class="muted">Monday to Friday class schedule. Filter by department or level below.</p>
+
+<div style="margin-bottom:16px;">
+    <h1 style="font-size:1.85rem;">Studio &amp; Rehearsal Timetable</h1>
+    <p class="muted">Curated Monday to Friday class gallery.</p>
 </div>
 
-<div class="box">
-    <form method="get" class="filter-bar">
-        <div class="filter-group">
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-num">{{ entry_count }}</div>
+            <div class="kpi-lbl">Scheduled Classes</div>
+        </div>
+        <span class="tag">Mon &ndash; Fri</span>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-num">{{ dept_count }}</div>
+            <div class="kpi-lbl">Departments</div>
+        </div>
+        <span class="tag-alt tag">Faculties</span>
+    </div>
+    <div class="kpi-card">
+        <div>
+            <div class="kpi-num">{{ venue_count }}</div>
+            <div class="kpi-lbl">Lecture Venues</div>
+        </div>
+        <span class="tag-alt tag">Conflict-Guarded</span>
+    </div>
+</div>
+
+
+<div class="panel">
+    <form method="get" class="filter-grid">
+        <div class="field">
             <label for="department">Department</label>
             <select name="department" id="department">
                 <option value="">All Departments</option>
                 {% for dept in departments %}
-                    <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>
-                        {{ dept.name }}
-                    </option>
+                    <option value="{{ dept.id }}" {% if selected_department == dept.id|stringformat:"s" %}selected{% endif %}>{{ dept.name }}</option>
                 {% endfor %}
             </select>
         </div>
-
-        <div class="filter-group">
-            <label for="level">Level</label>
+        <div class="field">
+            <label for="level">Academic Level</label>
             <select name="level" id="level">
                 <option value="">All Levels</option>
                 {% for code, label in levels %}
-                    <option value="{{ code }}" {% if selected_level == code %}selected{% endif %}>
-                        {{ label }}
-                    </option>
+                    <option value="{{ code }}" {% if selected_level == code %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
             </select>
         </div>
-
-        <div style="display: flex; gap: 8px;">
-            <button type="submit" class="btn btn-primary btn-mobile-full">Filter</button>
+        <div class="field">
+            <label for="day">Day</label>
+            <select name="day" id="day">
+                <option value="">Monday – Friday</option>
+                {% for d in weekdays %}
+                    <option value="{{ d }}" {% if selected_day == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="live-quick-search">Instant Filter</label>
+            <input type="text" id="live-quick-search" name="q" value="{{ search_query }}" placeholder="Course code, title, venue...">
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-m-full">Apply</button>
             {% if has_filters %}
                 <a href="{% url 'timetable:list' %}" class="btn btn-outline">Reset</a>
             {% endif %}
@@ -43,43 +74,66 @@
     </form>
 </div>
 
-
-{% for day, day_entries in timetable_by_day.items %}
-    <section class="day-section">
-        <div class="day-section-head">
-            <h2>{{ day }}</h2>
-            <span class="muted">{{ day_entries|length }} class{{ day_entries|length|pluralize:"es" }}</span>
-        </div>
-        {% if day_entries %}
-            <div class="tile-grid">
-                {% for entry in day_entries %}
-                    <article class="tile">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <span class="code">{{ entry.course_code }}</span>
-                            <span class="muted time">{{ entry.start_time|time:"g:i A" }} - {{ entry.end_time|time:"g:i A" }}</span>
-                        </div>
-                        <strong style="font-size:0.94rem;">{{ entry.course_title }}</strong>
-                        <div class="muted">Venue: <strong>{{ entry.venue.name }}</strong></div>
-                        <div class="muted">{{ entry.department.name }} &middot; {{ entry.get_level_display }}</div>
-                        {% if user.is_authenticated %}
-                            <div class="actions">
-                                <a href="{% url 'timetable:entry_edit' entry.pk %}" class="btn btn-outline btn-sm">Edit</a>
-                                <a href="{% url 'timetable:entry_delete' entry.pk %}" class="btn btn-danger btn-sm">Delete</a>
-                            </div>
-                        {% endif %}
-                    </article>
-                {% endfor %}
-            </div>
+{% if total_count == 0 and not has_filters %}
+    
+<div class="empty-hero">
+    <h3>No Classes Scheduled Yet</h3>
+    <p>
+        This timetable currently starts clean with zero sample data.
+        {% if user.is_authenticated %}
+            First add your <strong>Departments &amp; Lecture Venues</strong>, then schedule your Monday–Friday classes.
         {% else %}
-            <div class="box muted">No classes scheduled for {{ day }}.</div>
+            Sign in as an administrator (<strong>admin11</strong> / <strong>password123</strong>) to create Departments, Venues, and Timetable Entries.
         {% endif %}
-    </section>
-{% endfor %}
+    </p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        {% if user.is_authenticated %}
+            <a href="{% url 'timetable:manage' %}" class="btn btn-outline">1. Manage Depts &amp; Venues</a>
+            <a href="{% url 'timetable:entry_create' %}" class="btn btn-primary">2. + Schedule First Class</a>
+        {% else %}
+            <a href="{% url 'timetable:login' %}" class="btn btn-primary">Sign In as Administrator</a>
+        {% endif %}
+    </div>
+</div>
 
-
+{% else %}
+    {% for day, day_entries in timetable_by_day.items %}
+        {% if not selected_day or selected_day == day %}
+            <section style="margin-bottom:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <h2 style="font-size:1.4rem; color:var(--primary);">{{ day }}</h2>
+                    <span class="tag">{{ day_entries|length }} Sessions</span>
+                </div>
+                {% if day_entries %}
+                    <div class="cards-3">
+                    {% for entry in day_entries %}
+                        <article class="art-tile" data-class-item>
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                <span class="tag">{{ entry.course_code }}</span>
+                                <strong style="font-size:0.84rem;">{{ entry.start_time|time:"g:i A" }}–{{ entry.end_time|time:"g:i A" }}</strong>
+                            </div>
+                            <strong style="display:block; font-size:1rem; margin-bottom:4px;">{{ entry.course_title }}</strong>
+                            <div class="muted">Studio/Hall: <strong>{{ entry.venue.name }}</strong></div>
+                            <div class="muted">{{ entry.department.name }} &middot; {{ entry.get_level_display }}</div>
+                            {% if user.is_authenticated %}
+        <div class="actions">
+            <a href="{% url 'timetable:entry_edit' entry.pk %}" class="btn btn-outline btn-sm">Edit</a>
+            <a href="{% url 'timetable:entry_delete' entry.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+    {% endif %}
+                        </article>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="panel muted">No sessions scheduled on {{ day }}.</div>
+                {% endif %}
+            </section>
+        {% endif %}
+    {% endfor %}
+{% endif %}
 {% if not user.is_authenticated %}
-    <p class="muted" style="margin-top: 16px; text-align: center;">
-        Administrator? <a href="{% url 'timetable:login' %}">Sign in</a> (Username: <strong>admin11</strong>, Password: <strong>password123</strong>) to add, edit, or delete classes.
+    <p class="muted" style="margin-top: 22px; text-align: center;">
+        Administrator? <a href="{% url 'timetable:login' %}">Sign in</a> (<strong>admin11</strong> / <strong>password123</strong>) to add departments, venues, and classes.
     </p>
 {% endif %}
 {% endblock %}
