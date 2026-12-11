@@ -20,6 +20,10 @@ create_*.py
 generate_*.py
 apply_*.py
 simplify_*.py
+upgrade_*.py
+*.docx
+*.zip
+~$*
 __pycache__
 *.pyc
 .git
