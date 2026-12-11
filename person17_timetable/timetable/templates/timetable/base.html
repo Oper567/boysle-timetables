@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Zenith Energy & Petroleum Institute{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f1eb;
+            --surface: #fffefb;
+            --surface2: #f1e9df;
+            --ink: #1b1a17;
+            --muted: #6b6359;
+            --primary: #c2410c;
+            --primary-dark: #9a3412;
+            --accent: #d97706;
+            --soft: #ffedd5;
+            --border: #dfd3c3;
+            --danger: #b91c1c;
+            --success: #15803d;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'IBM Plex Sans', system-ui, sans-serif;
+            background: var(--bg);
+            background-image: repeating-linear-gradient(
+                -45deg,
+                rgba(194, 65, 12, 0.025),
+                rgba(194, 65, 12, 0.025) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+        h1, h2, h3, .brand-name { font-family: 'Archivo', system-ui, sans-serif; }
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+        /* Top Utility Strip + Crisp Header */
+        .top-ribbon {
+            background: var(--ink);
+            color: #f5ebe0;
+            font-size: 0.78rem;
+            padding: 6px 0;
+            letter-spacing: 0.04em;
+        }
+        .top-ribbon .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        header.zenith-hdr {
+            background: var(--surface);
+            border-bottom: 3px solid var(--primary);
+            padding: 15px 0;
+        }
+        .hdr-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+        .brand-name { font-size: 1.32rem; font-weight: 800; color: var(--ink); display: block; text-decoration: none; }
+        .brand-name:hover { text-decoration: none; color: var(--primary); }
+        .brand-sub { display: block; font-size: 0.8rem; font-weight: 500; font-family: 'IBM Plex Sans', sans-serif; color: var(--muted); }
+        nav.z-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        nav.z-nav a { padding: 7px 12px; font-weight: 600; font-size: 0.88rem; color: var(--ink); border-radius: 6px; }
+        nav.z-nav a:hover { background: var(--surface2); text-decoration: none; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 9px 16px; border-radius: 8px; font-weight: 700; font-size: 0.88rem;
+            border: 1.5px solid transparent; cursor: pointer; font-family: inherit;
+        }
+        .btn:hover { text-decoration: none; filter: brightness(0.95); }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-outline { background: var(--surface); border-color: var(--border); color: var(--ink); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-sm { padding: 5px 11px; font-size: 0.8rem; border-radius: 6px; }
+
+        main.z-main { flex: 1; padding: 26px 0 44px; }
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(27, 26, 23, 0.05);
+        }
+
+        /* KPI Strip */
+        .metric-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .metric-tile {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .metric-val { font-family: 'Archivo', sans-serif; font-size: 1.65rem; font-weight: 800; color: var(--ink); line-height: 1.1; }
+        .metric-lbl { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; background: var(--soft); color: var(--primary-dark); }
+
+        /* Forms & Filter Bar */
+        .filter-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+        .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
+        .field input, .field select {
+            width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+            border-radius: 8px; background: #fff; color: var(--ink); font-size: 0.92rem; font-family: inherit;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
+        .field-error { display: block; color: var(--danger); font-size: 0.8rem; font-weight: 600; margin-top: 4px; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+
+        /* Alerts */
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-weight: 600; font-size: 0.9rem; border-left: 5px solid var(--primary); background: var(--soft); color: var(--primary-dark); }
+        .alert-danger, .alert-error { border-left-color: var(--danger); background: #fee2e2; color: #991b1b; }
+        .alert-success { border-left-color: var(--success); background: #dcfce7; color: #166534; }
+
+        /* Architecture 17: Interactive Tab Strip + Perforated Ticket Pass Cards */
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+        .z-tab {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: 'Archivo', sans-serif;
+        }
+        .z-tab.active {
+            background: var(--ink);
+            color: #ffedd5;
+            border-color: var(--ink);
+        }
+        .ticket-card {
+            display: grid;
+            grid-template-columns: 175px 1fr auto;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(27, 26, 23, 0.04);
+        }
+        .ticket-stub {
+            background: var(--surface2);
+            border-right: 2px dashed var(--border);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        .ticket-body { padding: 14px 18px; display: flex; flex-direction: column; justify-content: center; }
+        .ticket-actions { padding: 14px 16px; display: flex; align-items: center; gap: 6px; background: #faf6f0; border-left: 1px solid var(--border); }
+
+        .empty-hero {
+            text-align: center; padding: 48px 24px; background: var(--surface);
+            border: 2px dashed var(--border); border-radius: 14px;
+        }
+        .empty-hero h3 { font-size: 1.28rem; margin-bottom: 8px; }
+        .empty-hero p { max-width: 520px; margin: 0 auto 18px; color: var(--muted); font-size: 0.94rem; }
+        .muted { color: var(--muted); font-size: 0.86rem; }
+
+        footer.z-ftr {
+            background: var(--ink); color: #d6ccc2; text-align: center;
+            padding: 16px; font-size: 0.82rem;
+        }
+        @media (max-width: 920px) {
+            .filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .ticket-card { grid-template-columns: 1fr; }
+            .ticket-stub { border-right: none; border-bottom: 2px dashed var(--border); flex-direction: row; justify-content: space-between; align-items: center; }
+            .ticket-actions { border-left: none; border-top: 1px solid var(--border); justify-content: flex-end; }
+        }
+        @media (max-width: 640px) {
+            .metric-bar, .filter-row, .form-grid, .cards-2 { grid-template-columns: 1fr; }
+            .btn-m-full { width: 100%; }
+        }
+    </style>
+</head>
+<body data-arch="ticket_tabs">
+    <div class="top-ribbon">
+        <div class="wrap">
+            <span>ACADEMIC TIMETABLE BOARD &bull; MONDAY – FRIDAY</span>
+            <span>CONFLICT-FREE VENUE DISPATCH</span>
+        </div>
+    </div>
+    <header class="zenith-hdr">
+        <div class="wrap hdr-row">
+            <a href="{% url 'timetable:list' %}" class="brand-name">
+                Zenith Energy & Petroleum Institute
+                <span class="brand-sub">Upstream, Refining &amp; Energy Systems Schedule</span>
+            </a>
+            <nav class="z-nav">
+                <a href="{% url 'timetable:list' %}">Timetable</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'timetable:entry_create' %}">+ Schedule Class</a>
+                    <a href="{% url 'timetable:manage' %}">Depts &amp; Venues</a>
+                    <a href="/admin/" target="_blank">Django Admin</a>
+                    <a href="{% url 'timetable:logout' %}" class="btn btn-outline btn-sm">Logout ({{ user.username }})</a>
+                {% else %}
+                    <a href="{% url 'timetable:login' %}" class="btn btn-primary btn-sm">Admin Login</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="z-main">
+        <div class="wrap">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="z-ftr">
+        <div class="wrap">
+            <strong>Zenith Energy & Petroleum Institute</strong> &bull; Monday–Friday Timetable Portal &bull; Zero-Conflict Scheduling
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const quickBox = document.getElementById('live-quick-search');
+        if (quickBox) {
+            quickBox.addEventListener('input', function () {
+                const term = quickBox.value.trim().toLowerCase();
+                document.querySelectorAll('[data-class-item]').forEach(function (el) {
+                    el.style.display = (!term || el.textContent.toLowerCase().includes(term)) ? '' : 'none';
+                });
+            });
+        }
+        const tabs = document.querySelectorAll('[data-day-tab]');
+        const groups = document.querySelectorAll('[data-day-group]');
+        if (tabs.length && groups.length) {
+            tabs.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = btn.getAttribute('data-day-tab');
+                    groups.forEach(function (grp) {
+                        grp.style.display = (target === 'ALL' || grp.getAttribute('data-day-group') === target) ? '' : 'none';
+                    });
+                });
+            });
+        }
+    });
+    </script>
+</body>
+</html>

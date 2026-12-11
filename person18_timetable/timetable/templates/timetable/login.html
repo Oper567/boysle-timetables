@@ -1,0 +1,20 @@
+{% extends "timetable/base.html" %}
+{% block title %}Admin Login - Atelier Design & Textile Polytechnic{% endblock %}
+{% block content %}
+<div class="panel" style="max-width: 430px; margin: 24px auto;">
+    <h2 style="font-size: 1.35rem; margin-bottom: 6px;">Administrator Login</h2>
+    <p class="muted" style="margin-bottom: 16px;">Credentials: <strong>admin18</strong> / <strong>password123</strong></p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="field" style="margin-bottom: 12px;">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" required autofocus>
+        </div>
+        <div class="field" style="margin-bottom: 18px;">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+    </form>
+</div>
+{% endblock %}
