@@ -15,15 +15,12 @@ def timetable_list(request):
 
     department_id = request.GET.get('department', '').strip()
     level = request.GET.get('level', '').strip()
-    day = request.GET.get('day', '').strip()
     search = request.GET.get('q', '').strip()
 
     if department_id:
         entries = entries.filter(department_id=department_id)
     if level:
         entries = entries.filter(level=level)
-    if day and day in WEEKDAYS:
-        entries = entries.filter(day=day)
     if search:
         entries = entries.filter(
             Q(course_code__icontains=search) |
@@ -49,13 +46,12 @@ def timetable_list(request):
         'levels': TimetableEntry.LEVEL_CHOICES,
         'selected_department': department_id,
         'selected_level': level,
-        'selected_day': day,
         'search_query': search,
         'total_count': len(ordered_entries),
         'dept_count': Department.objects.count(),
         'venue_count': Venue.objects.count(),
         'entry_count': TimetableEntry.objects.count(),
-        'has_filters': bool(department_id or level or day or search),
+        'has_filters': bool(department_id or level or search),
     })
 
 

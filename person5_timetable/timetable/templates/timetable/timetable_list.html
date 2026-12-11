@@ -53,15 +53,6 @@
             </select>
         </div>
         <div class="field">
-            <label for="day">Day</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {% for d in weekdays %}
-                    <option value="{{ d }}" {% if selected_day == d %}selected{% endif %}>{{ d }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Filter</label>
             <input type="text" id="live-quick-search" name="q" value="{{ search_query }}" placeholder="Course code, title, venue...">
         </div>
@@ -98,7 +89,6 @@
 
 {% else %}
     {% for day, day_entries in timetable_by_day.items %}
-        {% if not selected_day or selected_day == day %}
             <div class="panel">
                 <span class="roman-badge">{{ day|upper }} &bull; {{ day_entries|length }} SESSIONS</span>
                 {% if day_entries %}
@@ -121,7 +111,6 @@
                     <div class="muted" style="padding:8px 0;">No sessions recorded for {{ day }}.</div>
                 {% endif %}
             </div>
-        {% endif %}
     {% endfor %}
 {% endif %}
 {% if not user.is_authenticated %}

@@ -53,15 +53,6 @@
             </select>
         </div>
         <div class="field">
-            <label for="day">Day</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {% for d in weekdays %}
-                    <option value="{{ d }}" {% if selected_day == d %}selected{% endif %}>{{ d }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Filter</label>
             <input type="text" id="live-quick-search" name="q" value="{{ search_query }}" placeholder="Course code, title, venue...">
         </div>
@@ -98,7 +89,6 @@
 
 {% else %}
     {% for day, day_entries in timetable_by_day.items %}
-        {% if not selected_day or selected_day == day %}
             <div class="ide-win">
                 <div class="ide-bar">
                     <div class="dots"><span style="background:#ef4444;"></span><span style="background:#eab308;"></span><span style="background:#10b981;"></span> &nbsp;{{ day|lower }}.schedule</div>
@@ -125,7 +115,6 @@
                     <div style="padding:14px 16px;" class="muted">// 0 classes scheduled for {{ day }}</div>
                 {% endif %}
             </div>
-        {% endif %}
     {% endfor %}
 {% endif %}
 {% if not user.is_authenticated %}

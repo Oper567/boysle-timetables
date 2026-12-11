@@ -8,9 +8,21 @@ SRC_DIR = os.path.join(BASE_DIR, "person16_timetable")
 
 
 def copy_clean_base(dst_dir, proj_pkg, folder_name, brand_admin_header, brand_admin_title):
+    saved_vercel = None
+    vercel_dir = os.path.join(dst_dir, ".vercel")
+    if os.path.exists(vercel_dir):
+        tmp_v = dst_dir + "_vercel_bak"
+        if os.path.exists(tmp_v):
+            shutil.rmtree(tmp_v)
+        shutil.copytree(vercel_dir, tmp_v)
+        saved_vercel = tmp_v
+
     if os.path.exists(dst_dir):
         shutil.rmtree(dst_dir)
     os.makedirs(dst_dir, exist_ok=True)
+    if saved_vercel:
+        shutil.copytree(saved_vercel, os.path.join(dst_dir, ".vercel"))
+        shutil.rmtree(saved_vercel)
 
     # Copy staticfiles and shared timetable boilerplate (except seed_data / templates / __pycache__)
     shutil.copytree(os.path.join(SRC_DIR, "staticfiles"), os.path.join(dst_dir, "staticfiles"))
@@ -285,7 +297,7 @@ def write_person17_templates(dst_dir):
         .badge {{ display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; background: var(--soft); color: var(--primary-dark); }}
 
         /* Forms & Filter Bar */
-        .filter-row {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }}
+        .filter-row {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }}
         .form-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
         .cards-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
         .field label {{ display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }}
@@ -500,15 +512,6 @@ def write_person17_templates(dst_dir):
             </select>
         </div>
         <div class="field">
-            <label for="day">Day Filter</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {{% for d in weekdays %}}
-                    <option value="{{{{ d }}}}" {{% if selected_day == d %}}selected{{% endif %}}>{{{{ d }}}}</option>
-                {{% endfor %}}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Search</label>
             <input type="text" id="live-quick-search" name="q" value="{{{{ search_query }}}}" placeholder="Course code, title, hall...">
         </div>
@@ -543,43 +546,39 @@ def write_person17_templates(dst_dir):
     <div class="tab-bar">
         <button type="button" class="z-tab active" data-day-tab="ALL">All Week ({{{{ total_count }}}})</button>
         {{% for day, day_entries in timetable_by_day.items %}}
-            {{% if not selected_day or selected_day == day %}}
-                <button type="button" class="z-tab" data-day-tab="{{{{ day }}}}">{{{{ day }}}} ({{{{ day_entries|length }}}})</button>
-            {{% endif %}}
+            <button type="button" class="z-tab" data-day-tab="{{{{ day }}}}">{{{{ day }}}} ({{{{ day_entries|length }}}})</button>
         {{% endfor %}}
     </div>
 
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
-            <section data-day-group="{{{{ day }}}}" style="margin-bottom:24px;">
-                <h2 style="font-size:1.12rem; color:var(--primary); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.04em;">{{{{ day }}}}</h2>
-                {{% if day_entries %}}
-                    {{% for entry in day_entries %}}
-                        <div class="ticket-card" data-class-item>
-                            <div class="ticket-stub">
-                                <span class="badge" style="width:fit-content; margin-bottom:4px;">{{{{ entry.course_code }}}}</span>
-                                <strong style="font-size:0.94rem;">{{{{ entry.start_time|time:"g:i A" }}}} &ndash; {{{{ entry.end_time|time:"g:i A" }}}}</strong>
-                            </div>
-                            <div class="ticket-body">
-                                <strong style="font-size:1.03rem; margin-bottom:3px;">{{{{ entry.course_title }}}}</strong>
-                                <div class="muted">
-                                    Venue: <strong>{{{{ entry.venue.name }}}}</strong> &bull;
-                                    {{{{ entry.department.name }}}} ({{{{ entry.get_level_display }}}})
-                                </div>
-                            </div>
-                            {{% if user.is_authenticated %}}
-                                <div class="ticket-actions">
-                                    <a href="{{% url 'timetable:entry_edit' entry.pk %}}" class="btn btn-outline btn-sm">Edit</a>
-                                    <a href="{{% url 'timetable:entry_delete' entry.pk %}}" class="btn btn-danger btn-sm">Delete</a>
-                                </div>
-                            {{% endif %}}
+        <section data-day-group="{{{{ day }}}}" style="margin-bottom:24px;">
+            <h2 style="font-size:1.12rem; color:var(--primary); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.04em;">{{{{ day }}}}</h2>
+            {{% if day_entries %}}
+                {{% for entry in day_entries %}}
+                    <div class="ticket-card" data-class-item>
+                        <div class="ticket-stub">
+                            <span class="badge" style="width:fit-content; margin-bottom:4px;">{{{{ entry.course_code }}}}</span>
+                            <strong style="font-size:0.94rem;">{{{{ entry.start_time|time:"g:i A" }}}} &ndash; {{{{ entry.end_time|time:"g:i A" }}}}</strong>
                         </div>
-                    {{% endfor %}}
-                {{% else %}}
-                    <div class="panel muted">No classes scheduled on {{{{ day }}}}.</div>
-                {{% endif %}}
-            </section>
-        {{% endif %}}
+                        <div class="ticket-body">
+                            <strong style="font-size:1.03rem; margin-bottom:3px;">{{{{ entry.course_title }}}}</strong>
+                            <div class="muted">
+                                Venue: <strong>{{{{ entry.venue.name }}}}</strong> &bull;
+                                {{{{ entry.department.name }}}} ({{{{ entry.get_level_display }}}})
+                            </div>
+                        </div>
+                        {{% if user.is_authenticated %}}
+                            <div class="ticket-actions">
+                                <a href="{{% url 'timetable:entry_edit' entry.pk %}}" class="btn btn-outline btn-sm">Edit</a>
+                                <a href="{{% url 'timetable:entry_delete' entry.pk %}}" class="btn btn-danger btn-sm">Delete</a>
+                            </div>
+                        {{% endif %}}
+                    </div>
+                {{% endfor %}}
+            {{% else %}}
+                <div class="panel muted">No classes scheduled on {{{{ day }}}}.</div>
+            {{% endif %}}
+        </section>
     {{% endfor %}}
 {{% endif %}}
 
@@ -713,7 +712,7 @@ def write_person18_templates(dst_dir):
         .kpi-lbl {{ font-size: 0.78rem; color: var(--muted); font-weight: 600; }}
         .tag {{ display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; background: var(--soft); color: #115e59; }}
 
-        .filter-grid {{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }}
+        .filter-grid {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }}
         .form-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
         .cards-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
         .atelier-grid {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }}
@@ -893,15 +892,6 @@ def write_person18_templates(dst_dir):
             </select>
         </div>
         <div class="field">
-            <label for="day">Day</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {{% for d in weekdays %}}
-                    <option value="{{{{ d }}}}" {{% if selected_day == d %}}selected{{% endif %}}>{{{{ d }}}}</option>
-                {{% endfor %}}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Search</label>
             <input type="text" id="live-quick-search" name="q" value="{{{{ search_query }}}}" placeholder="Course code, title, studio...">
         </div>
@@ -934,39 +924,37 @@ def write_person18_templates(dst_dir):
 </div>
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
-            <section style="margin-bottom:26px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <h2 style="font-size:1.25rem;">{{{{ day }}}}</h2>
-                    <span class="tag">{{{{ day_entries|length }}}} Sessions</span>
-                </div>
-                {{% if day_entries %}}
-                    <div class="atelier-grid">
-                    {{% for entry in day_entries %}}
-                        <article class="studio-card" data-class-item>
-                            <div class="day-mono">{{{{ day|slice:":3"|upper }}}}</div>
-                            <div style="flex:1; min-width:0;">
-                                <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
-                                    <span class="tag">{{{{ entry.course_code }}}}</span>
-                                    <strong style="font-size:0.84rem; color:var(--rail2);">{{{{ entry.start_time|time:"g:i A" }}}} – {{{{ entry.end_time|time:"g:i A" }}}}</strong>
-                                </div>
-                                <strong style="display:block; font-size:0.98rem; margin-bottom:3px;">{{{{ entry.course_title }}}}</strong>
-                                <div class="muted">Venue: <strong>{{{{ entry.venue.name }}}}</strong> &middot; {{{{ entry.department.name }}}} ({{{{ entry.get_level_display }}}})</div>
-                                {{% if user.is_authenticated %}}
-                                    <div style="display:flex; gap:6px; margin-top:10px;">
-                                        <a href="{{% url 'timetable:entry_edit' entry.pk %}}" class="btn btn-outline btn-sm">Edit</a>
-                                        <a href="{{% url 'timetable:entry_delete' entry.pk %}}" class="btn btn-danger btn-sm">Delete</a>
-                                    </div>
-                                {{% endif %}}
+        <section style="margin-bottom:26px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h2 style="font-size:1.25rem;">{{{{ day }}}}</h2>
+                <span class="tag">{{{{ day_entries|length }}}} Sessions</span>
+            </div>
+            {{% if day_entries %}}
+                <div class="atelier-grid">
+                {{% for entry in day_entries %}}
+                    <article class="studio-card" data-class-item>
+                        <div class="day-mono">{{{{ day|slice:":3"|upper }}}}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                                <span class="tag">{{{{ entry.course_code }}}}</span>
+                                <strong style="font-size:0.84rem; color:var(--rail2);">{{{{ entry.start_time|time:"g:i A" }}}} – {{{{ entry.end_time|time:"g:i A" }}}}</strong>
                             </div>
-                        </article>
-                    {{% endfor %}}
-                    </div>
-                {{% else %}}
-                    <div class="panel muted">No studio or lecture classes scheduled for {{{{ day }}}}.</div>
-                {{% endif %}}
-            </section>
-        {{% endif %}}
+                            <strong style="display:block; font-size:0.98rem; margin-bottom:3px;">{{{{ entry.course_title }}}}</strong>
+                            <div class="muted">Venue: <strong>{{{{ entry.venue.name }}}}</strong> &middot; {{{{ entry.department.name }}}} ({{{{ entry.get_level_display }}}})</div>
+                            {{% if user.is_authenticated %}}
+                                <div style="display:flex; gap:6px; margin-top:10px;">
+                                    <a href="{{% url 'timetable:entry_edit' entry.pk %}}" class="btn btn-outline btn-sm">Edit</a>
+                                    <a href="{{% url 'timetable:entry_delete' entry.pk %}}" class="btn btn-danger btn-sm">Delete</a>
+                                </div>
+                            {{% endif %}}
+                        </div>
+                    </article>
+                {{% endfor %}}
+                </div>
+            {{% else %}}
+                <div class="panel muted">No studio or lecture classes scheduled for {{{{ day }}}}.</div>
+            {{% endif %}}
+        </section>
     {{% endfor %}}
 {{% endif %}}
 

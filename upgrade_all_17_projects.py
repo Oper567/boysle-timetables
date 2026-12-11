@@ -473,15 +473,12 @@ def timetable_list(request):
 
     department_id = request.GET.get('department', '').strip()
     level = request.GET.get('level', '').strip()
-    day = request.GET.get('day', '').strip()
     search = request.GET.get('q', '').strip()
 
     if department_id:
         entries = entries.filter(department_id=department_id)
     if level:
         entries = entries.filter(level=level)
-    if day and day in WEEKDAYS:
-        entries = entries.filter(day=day)
     if search:
         entries = entries.filter(
             Q(course_code__icontains=search) |
@@ -507,13 +504,12 @@ def timetable_list(request):
         'levels': TimetableEntry.LEVEL_CHOICES,
         'selected_department': department_id,
         'selected_level': level,
-        'selected_day': day,
         'search_query': search,
         'total_count': len(ordered_entries),
         'dept_count': Department.objects.count(),
         'venue_count': Venue.objects.count(),
         'entry_count': TimetableEntry.objects.count(),
-        'has_filters': bool(department_id or level or day or search),
+        'has_filters': bool(department_id or level or search),
     })
 
 
@@ -844,7 +840,7 @@ def get_arch_css(cfg):
         /* Forms & Inputs */
         .filter-grid {{
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
             gap: 12px;
             align-items: end;
         }}
@@ -1172,15 +1168,6 @@ def render_shell_templates(cfg):
             </select>
         </div>
         <div class="field">
-            <label for="day">Day</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {% for d in weekdays %}
-                    <option value="{{ d }}" {% if selected_day == d %}selected{% endif %}>{{ d }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Filter</label>
             <input type="text" id="live-quick-search" name="q" value="{{ search_query }}" placeholder="Course code, title, venue...">
         </div>
@@ -1243,14 +1230,12 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     <div class="day-pill-bar">
-        <a href="?" class="day-pill {{% if not selected_day %}}on{{% endif %}}">All Days</a>
         {{% for d in weekdays %}}
-            <a href="?day={{{{ d }}}}" class="day-pill {{% if selected_day == d %}}on{{% endif %}}">{{{{ d }}}}</a>
+            <a href="#day-{{{{ d }}}}" class="day-pill">{{{{ d }}}}</a>
         {{% endfor %}}
     </div>
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
-            <div class="panel" style="padding:0; overflow:hidden;">
+        <div class="panel" id="day-{{{{ day }}}}" style="padding:0; overflow:hidden;">
                 <div class="day-header-bar"><span>{{{{ day }}}}</span><span class="tag">{{{{ day_entries|length }}}} Classes</span></div>
                 {{% if day_entries %}}
                     <table class="arch-table">
@@ -1272,7 +1257,6 @@ def render_shell_templates(cfg):
                     <div style="padding:16px;" class="muted">No classes scheduled for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1288,7 +1272,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section style="margin-bottom:24px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                     <h2 style="font-size:1.25rem; background:#18181b; color:#bef264; padding:4px 14px; display:inline-block;">{{{{ day|upper }}}}</h2>
@@ -1311,7 +1294,6 @@ def render_shell_templates(cfg):
                     <div class="panel muted">No classes scheduled on {{{{ day }}}}.</div>
                 {{% endif %}}
             </section>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1329,7 +1311,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="panel">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
                     <h2 style="font-size:1.05rem; color:var(--primary);">[{{{{ day|upper }}}}]</h2>
@@ -1354,7 +1335,6 @@ def render_shell_templates(cfg):
                     <div class="muted">NO SESSIONS ASSIGNED FOR {{{{ day|upper }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1371,7 +1351,6 @@ def render_shell_templates(cfg):
 {{% else %}}
     <div class="cards-2">
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="panel">
                 <h2 style="font-size:1.2rem; color:var(--primary); border-bottom:2px solid var(--primary); padding-bottom:6px; margin-bottom:8px;">
                     {{{{ day }}}} <span class="muted" style="float:right; font-family:inherit; font-size:0.85rem;">{{{{ day_entries|length }}}} classes</span>
@@ -1392,7 +1371,6 @@ def render_shell_templates(cfg):
                     <div class="muted" style="padding:10px 0;">No classes scheduled for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
     </div>
 {{% endif %}}'''
@@ -1409,14 +1387,12 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:16px;">
-        <a href="?" class="glass-pill {{% if not selected_day %}}on{{% endif %}}">All Week</a>
         {{% for d in weekdays %}}
-            <a href="?day={{{{ d }}}}" class="glass-pill {{% if selected_day == d %}}on{{% endif %}}">{{{{ d }}}}</a>
+            <a href="#day-{{{{ d }}}}" class="glass-pill">{{{{ d }}}}</a>
         {{% endfor %}}
     </div>
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
-            <div class="panel">
+        <div class="panel" id="day-{{{{ day }}}}">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <h2 style="font-size:1.15rem; color:#67e8f9;">{{{{ day }}}}</h2>
                     <span class="tag">{{{{ day_entries|length }}}} classes</span>
@@ -1439,7 +1415,6 @@ def render_shell_templates(cfg):
                     <div class="muted">No classes scheduled on {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1455,7 +1430,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="panel">
                 <span class="roman-badge">{{{{ day|upper }}}} &bull; {{{{ day_entries|length }}}} SESSIONS</span>
                 {{% if day_entries %}}
@@ -1473,7 +1447,6 @@ def render_shell_templates(cfg):
                     <div class="muted" style="padding:8px 0;">No sessions recorded for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1489,7 +1462,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section class="swiss-row">
                 <div class="swiss-day">
                     <span class="swiss-num">0{{{{ forloop.counter }}}}</span>
@@ -1515,7 +1487,6 @@ def render_shell_templates(cfg):
                     {{% endif %}}
                 </div>
             </section>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1532,7 +1503,6 @@ def render_shell_templates(cfg):
 {{% else %}}
     <div class="kanban-5">
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section class="k-col">
                 <div class="k-head k-head-{{{{ forloop.counter0 }}}}">
                     <span>{{{{ day }}}}</span>
@@ -1553,7 +1523,6 @@ def render_shell_templates(cfg):
                     <div style="padding:14px;" class="muted">No classes.</div>
                 {{% endif %}}
             </section>
-        {{% endif %}}
     {{% endfor %}}
     </div>
 {{% endif %}}'''
@@ -1570,7 +1539,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <details class="bot-acc" open>
                 <summary>
                     <span>{{{{ day }}}}</span>
@@ -1591,7 +1559,6 @@ def render_shell_templates(cfg):
                     <div style="padding:16px 20px;" class="muted">No classes scheduled for {{{{ day }}}}.</div>
                 {{% endif %}}
             </details>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1608,7 +1575,6 @@ def render_shell_templates(cfg):
 {{% else %}}
     <div class="cards-2">
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="bento-card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                     <span class="grad-pill">{{{{ day }}}}</span>
@@ -1630,7 +1596,6 @@ def render_shell_templates(cfg):
                     <div class="muted">No classes scheduled for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
     </div>
 {{% endif %}}'''
@@ -1647,7 +1612,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="panel" style="padding:0; overflow:hidden;">
                 <div class="log-head"><span>DAY: {{{{ day|upper }}}}</span><span>{{{{ day_entries|length }}}} LOGGED</span></div>
                 {{% if day_entries %}}
@@ -1670,7 +1634,6 @@ def render_shell_templates(cfg):
                     <div style="padding:14px;" class="muted">No classes logged for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1686,7 +1649,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section style="margin-bottom:24px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                     <h2 style="font-size:1.4rem; color:var(--primary);">{{{{ day }}}}</h2>
@@ -1711,7 +1673,6 @@ def render_shell_templates(cfg):
                     <div class="panel muted">No sessions scheduled on {{{{ day }}}}.</div>
                 {{% endif %}}
             </section>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1727,7 +1688,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="ide-win">
                 <div class="ide-bar">
                     <div class="dots"><span style="background:#ef4444;"></span><span style="background:#eab308;"></span><span style="background:#10b981;"></span> &nbsp;{{{{ day|lower }}}}.schedule</div>
@@ -1749,7 +1709,6 @@ def render_shell_templates(cfg):
                     <div style="padding:14px 16px;" class="muted">// 0 classes scheduled for {{{{ day }}}}</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1768,7 +1727,6 @@ def render_shell_templates(cfg):
         {{% for d in weekdays %}}<a href="#day-{{{{ d }}}}" class="rail-a">{{{{ d }}}}</a>{{% endfor %}}
     </div>
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <div class="panel" id="day-{{{{ day }}}}" style="padding:0; overflow:hidden;">
                 <div class="day-header-bar"><span>{{{{ day }}}}</span><span class="tag">{{{{ day_entries|length }}}} classes</span></div>
                 {{% if day_entries %}}
@@ -1786,7 +1744,6 @@ def render_shell_templates(cfg):
                     <div style="padding:14px 18px;" class="muted">No classes scheduled for {{{{ day }}}}.</div>
                 {{% endif %}}
             </div>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1802,7 +1759,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section style="margin-bottom:22px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                     <h2 style="font-size:1.2rem; color:var(--primary2); letter-spacing:0.06em;">{{{{ day|upper }}}}</h2>
@@ -1823,7 +1779,6 @@ def render_shell_templates(cfg):
                     <div class="panel muted">NO CLASSES SCHEDULED ON {{{{ day|upper }}}}.</div>
                 {{% endif %}}
             </section>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 
@@ -1840,7 +1795,6 @@ def render_shell_templates(cfg):
             {empty_state_html}
         {{% else %}}
             {{% for day, day_entries in timetable_by_day.items %}}
-                {{% if not selected_day or selected_day == day %}}
                     <div class="panel" style="padding:0; overflow:hidden;">
                         <div class="day-header-bar"><span>{{{{ day }}}}</span><span class="tag">{{{{ day_entries|length }}}} classes</span></div>
                         {{% if day_entries %}}
@@ -1858,7 +1812,6 @@ def render_shell_templates(cfg):
                             <div style="padding:14px 16px;" class="muted">No classes scheduled for {{{{ day }}}}.</div>
                         {{% endif %}}
                     </div>
-                {{% endif %}}
             {{% endfor %}}
         {{% endif %}}
     </div>
@@ -1877,13 +1830,6 @@ def render_shell_templates(cfg):
                 <select name="level" id="level">
                     <option value="">All Levels</option>
                     {{% for code, label in levels %}}<option value="{{{{ code }}}}" {{% if selected_level == code %}}selected{{% endif %}}>{{{{ label }}}}</option>{{% endfor %}}
-                </select>
-            </div>
-            <div class="field" style="margin-bottom:10px;">
-                <label for="day">Day</label>
-                <select name="day" id="day">
-                    <option value="">Mon – Fri</option>
-                    {{% for d in weekdays %}}<option value="{{{{ d }}}}" {{% if selected_day == d %}}selected{{% endif %}}>{{{{ d }}}}</option>{{% endfor %}}
                 </select>
             </div>
             <div class="field" style="margin-bottom:12px;">
@@ -1908,7 +1854,6 @@ def render_shell_templates(cfg):
     {empty_state_html}
 {{% else %}}
     {{% for day, day_entries in timetable_by_day.items %}}
-        {{% if not selected_day or selected_day == day %}}
             <section style="margin-bottom:26px;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                     <h2 style="font-size:1.18rem; color:var(--primary);">{{{{ day }}}}</h2>
@@ -1932,7 +1877,6 @@ def render_shell_templates(cfg):
                     {{% endif %}}
                 </div>
             </section>
-        {{% endif %}}
     {{% endfor %}}
 {{% endif %}}'''
 

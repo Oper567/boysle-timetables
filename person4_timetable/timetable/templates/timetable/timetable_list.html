@@ -53,15 +53,6 @@
             </select>
         </div>
         <div class="field">
-            <label for="day">Day</label>
-            <select name="day" id="day">
-                <option value="">Monday – Friday</option>
-                {% for d in weekdays %}
-                    <option value="{{ d }}" {% if selected_day == d %}selected{% endif %}>{{ d }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        <div class="field">
             <label for="live-quick-search">Instant Filter</label>
             <input type="text" id="live-quick-search" name="q" value="{{ search_query }}" placeholder="Course code, title, venue...">
         </div>
@@ -98,14 +89,12 @@
 
 {% else %}
     <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:10px; margin-bottom:16px;">
-        <a href="?" class="glass-pill {% if not selected_day %}on{% endif %}">All Week</a>
         {% for d in weekdays %}
-            <a href="?day={{ d }}" class="glass-pill {% if selected_day == d %}on{% endif %}">{{ d }}</a>
+            <a href="#day-{{ d }}" class="glass-pill">{{ d }}</a>
         {% endfor %}
     </div>
     {% for day, day_entries in timetable_by_day.items %}
-        {% if not selected_day or selected_day == day %}
-            <div class="panel">
+        <div class="panel" id="day-{{ day }}">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
                     <h2 style="font-size:1.15rem; color:#67e8f9;">{{ day }}</h2>
                     <span class="tag">{{ day_entries|length }} classes</span>
@@ -133,7 +122,6 @@
                     <div class="muted">No classes scheduled on {{ day }}.</div>
                 {% endif %}
             </div>
-        {% endif %}
     {% endfor %}
 {% endif %}
 {% if not user.is_authenticated %}
